@@ -201,6 +201,11 @@ with a dedicated 3D viewer for shading modes, projection, animation and the scen
 show a specimen and open in a Font viewer with your own preview text, variable-font axes and a glyph
 browser. 3D and font previews are part of Pro.
 
+Music plays from any storage: press Space on an MP3, FLAC, M4A, Ogg, Opus, WAV or AIFF file and it
+plays with its cover, tags and a waveform you can click or drag, followed by the rest of the folder.
+Playback continues in a mini-player once the preview is closed, with a queue, shuffle and repeat, and
+is controlled by the media keys and your system's media controls. The music player is part of Pro.
+
 <table>
   <tr>
     <td width="50%">
@@ -273,6 +278,9 @@ preview.
 - **Dry-run preview:** see which files will be copied, updated or removed before anything changes.
 - **Guardrails:** exclusion rules and a maximum-deletion threshold.
 - **Schedules:** manual, interval, daily or weekly, with run history and logs.
+- **Verify content:** optionally compare every file sent during a run with its original. A run is
+  never shown as a success unless everything matches, and a verification report lists each file's
+  verdict. Resending discrepant files is part of Pro.
 
 <table>
   <tr>
