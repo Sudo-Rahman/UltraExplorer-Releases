@@ -201,6 +201,13 @@ with a dedicated 3D viewer for shading modes, projection, animation and the scen
 show a specimen and open in a Font viewer with your own preview text, variable-font axes and a glyph
 browser. 3D and font previews are part of Pro.
 
+Office documents are previewed as well: Word (`.docx`) and OpenDocument Text (`.odt`) files show their
+first page as a thumbnail and open like PDFs, with zoom, selectable text, links, search and printing;
+PowerPoint (`.pptx`) and OpenDocument Presentation (`.odp`) files show their first slide and open in a
+presentation viewer with the list of slides, a continuous or slide-by-slide view, speaker notes, search
+and printing. Very large (over 64 MB), encrypted or damaged documents offer Download instead. Office
+document previews are part of Pro.
+
 Music plays from any storage: press Space on an MP3, FLAC, M4A, Ogg, Opus, WAV or AIFF file and it
 plays with its cover, tags and a waveform you can click or drag, followed by the rest of the folder.
 Playback continues in a mini-player once the preview is closed, with a queue, shuffle and repeat, and
