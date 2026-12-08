@@ -213,6 +213,16 @@ plays with its cover, tags and a waveform you can click or drag, followed by the
 Playback continues in a mini-player once the preview is closed, with a queue, shuffle and repeat, and
 is controlled by the media keys and your system's media controls. The music player is part of Pro.
 
+Videos play from any storage without being downloaded first: press Space on an MP4, M4V, MOV, 3GP,
+WebM, MKV, MPEG-TS, MPG or AVI file and it plays in Quick Look, the Columns preview pane or the
+viewer, read ahead in several parts so it stays smooth from a slow or distant storage. A video
+your system cannot decode says so and offers Download. Spreadsheets (`.xlsx`, `.xlsb`, `.ods`, CSV
+and TSV) open in a spreadsheet viewer with every sheet, frozen rows and columns, merged cells and
+cell formats, even on sheets with a million rows. Text and code open in a read-only editor with
+syntax highlighting for more than 100 languages, code folding, search and Go to line, and Markdown
+files open rendered, with a toggle to show the source. Video, spreadsheet, text and code previews
+are part of Pro.
+
 <table>
   <tr>
     <td width="50%">
