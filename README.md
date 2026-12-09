@@ -24,9 +24,8 @@
 
   <p>
     <a href="https://github.com/Sudo-Rahman/UltraExplorer-Releases/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Sudo-Rahman/UltraExplorer-Releases?display_name=tag&sort=semver&style=flat-square&color=7ddf00" /></a>
-    <a href="https://github.com/Sudo-Rahman/UltraExplorer-Releases/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Sudo-Rahman/UltraExplorer-Releases/total?style=flat-square&color=111111" /></a>
     <img alt="Platforms" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20Docker-111111?style=flat-square" />
-    <img alt="Languages" src="https://img.shields.io/badge/languages-10-111111?style=flat-square" />
+    <img alt="Languages" src="https://img.shields.io/badge/languages-11-111111?style=flat-square" />
   </p>
 
   <p>
@@ -378,8 +377,8 @@ Limit a search to chosen folders at any depth, or match your text against the wh
 
 - **Dashboard:** connected storages, how soon each will be full, live throughput and recent activity.
 - **Light, dark or system theme.**
-- **10 languages**, switched without reloading: English, French, German, Spanish, Italian,
-  Portuguese, Chinese, Japanese, Korean and Russian.
+- **11 languages**, switched without reloading: English, French, German, Spanish, Italian,
+  Portuguese, Simplified Chinese, Traditional Chinese, Japanese, Korean and Russian.
 - **Keyboard shortcuts** for the explorer, listed in Settings and shown next to menu actions
   (⌘ on macOS, Ctrl on Windows).
 
