@@ -54,6 +54,9 @@ https://github.com/user-attachments/assets/7ac566d6-2f84-4c23-afdf-7bea404a6d4b
   - [40+ storages](#40-storages)
   - [File details and media info](#file-details-and-media-info)
   - [Image previews](#image-previews)
+  - [Text and code editing](#text-and-code-editing)
+  - [Favorites and Collections](#favorites-and-collections)
+  - [Share links](#share-links)
   - [Storage capacity and forecasts](#storage-capacity-and-forecasts)
   - [Operations](#operations)
   - [Synchronizations](#synchronizations)
@@ -217,7 +220,7 @@ WebM, MKV, MPEG-TS, MPG or AVI file and it plays in Quick Look, the Columns prev
 viewer, read ahead in several parts so it stays smooth from a slow or distant storage. A video
 your system cannot decode says so and offers Download. Spreadsheets (`.xlsx`, `.xlsb`, `.ods`, CSV
 and TSV) open in a spreadsheet viewer with every sheet, frozen rows and columns, merged cells and
-cell formats, even on sheets with a million rows. Text and code open in a read-only editor with
+cell formats, even on sheets with a million rows. Text and code open in a viewer with
 syntax highlighting for more than 100 languages, code folding, search and Go to line, and Markdown
 files open rendered, with a toggle to show the source. Video, spreadsheet, text and code previews
 are part of Pro.
@@ -242,6 +245,66 @@ are part of Pro.
     <td align="center">The viewer: zoom, details and the folder's images</td>
   </tr>
 </table>
+
+### Text and code editing
+
+Press **Edit** in Quick Look (Cmd/Ctrl+E), or open the **Editor** tab, to change a text or code file
+of up to 16 MiB and save it straight back to its storage, without downloading and uploading it
+again. The editor keeps the file's encoding, line endings and indentation. Saving is automatic, or
+manual from Settings, and a change made to the file elsewhere is detected before anything is
+overwritten. Text and code editing is part of Pro.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/explorer-text-edit-dark.webp" />
+  <img src="assets/readme/explorer-text-edit-light.webp" alt="A configuration file being edited in Quick Look" />
+</picture>
+
+### Favorites and Collections
+
+Star files and folders, or give them one of seven colors, from the context menu, the row under the
+pointer, the preview header or Cmd/Ctrl+D. The marks follow items that the app moves, renames or
+deletes, on every storage. **Collections**, first in each pane's storage menu, gathers your favorites
+and each color from every storage and works like a folder: open, copy, drag, download or show in
+folder. Colors can be given names of your own. Favorites and Collections are free.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/explorer-collections-favorites-dark.webp" />
+    <img src="assets/readme/explorer-collections-favorites-light.webp" alt="Collections gathering favorites and colored items from several storages" />
+  </picture>
+</p>
+
+### Share links
+
+In the Docker / web server edition, create a public link to any file or folder on any storage from
+the context menu or the selection bar. The files are streamed through your own Ultra Explorer
+server, with an optional expiry, download limit, password or pinned version, and the **Shares** tab
+lists every link so you can follow and revoke it. Recipients need no account: their page lets them
+browse, download (resumable) or copy a stream link for a media player, and with Pro on the server
+they also get thumbnails and read-only previews. Editing or deleting a storage revokes its links.
+Share links are free and are not part of the desktop app.
+
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/readme/share-link-create-dark.webp" />
+        <img src="assets/readme/share-link-create-light.webp" alt="Creating a share link with a password and an expiry date" />
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/readme/share-visitor-folder-dark.webp" />
+        <img src="assets/readme/share-visitor-folder-light.webp" alt="The page a recipient sees when opening a shared folder" />
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">Create a link with its own rules</td>
+    <td align="center">What the recipient sees</td>
+  </tr>
+</table>
+
 
 ### Storage capacity and forecasts
 
