@@ -25,7 +25,7 @@
   <p>
     <a href="https://github.com/Sudo-Rahman/UltraExplorer-Releases/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Sudo-Rahman/UltraExplorer-Releases?display_name=tag&sort=semver&style=flat-square&color=7ddf00" /></a>
     <img alt="Platforms" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20Docker-111111?style=flat-square" />
-    <img alt="Languages" src="https://img.shields.io/badge/languages-11-111111?style=flat-square" />
+    <img alt="Languages" src="https://img.shields.io/badge/languages-14-111111?style=flat-square" />
   </p>
 
   <p>
@@ -100,6 +100,10 @@ transfer them, from local to cloud or between two remote storages.
 - **Copy path** with Option (Shift on Windows and Linux) in the context menu, and paste a path into
   the address bar to go straight back to it
 - **Resizable columns** in the Details view, remembered per pane
+- **Compare two files or two folders**, even from different storages, tabs or panes: choose
+  Compare with… under More tools in the context menu, then press the two icons on the other item.
+  The comparison runs in the background, uses the hashes the storages already keep first, and shows
+  what matches and what differs, file by file for folders
 - **Batch rename (Pro):** select two or more items and press F2 to rename up to 10,000 files and
   folders with rules, templates and presets (including Plex and Jellyfin series and movies), preview
   every new name, and undo a batch afterwards. Nothing is ever overwritten
@@ -152,7 +156,17 @@ and keep using it from the command line.
   </tr>
 </table>
 
+Select several storages to delete them at once after a single confirmation.
+
 See the full list in [Supported storages](#supported-storages).
+
+#### Linked devices
+
+Link desktop computers and other Docker servers to one primary Docker server in
+**Settings → Linked devices** to share supported storage settings, so each storage is set up once.
+Devices are linked with an 8-digit code and a coloured fingerprint. Each device chooses what it
+uses: leave out a storage it can't reach, or keep one on this device only. Conflicts appear as
+cards to decide, and nothing is lost offline. Linked devices are free on every plan.
 
 ### File details and media info
 
@@ -440,8 +454,9 @@ Limit a search to chosen folders at any depth, or match your text against the wh
 
 - **Dashboard:** connected storages, how soon each will be full, live throughput and recent activity.
 - **Light, dark or system theme.**
-- **11 languages**, switched without reloading: English, French, German, Spanish, Italian,
-  Portuguese, Simplified Chinese, Traditional Chinese, Japanese, Korean and Russian.
+- **14 languages**, switched without reloading: English, French, German, Spanish, Italian,
+  Portuguese, Simplified Chinese, Traditional Chinese, Japanese, Korean, Russian, Dutch, Polish and
+  Turkish.
 - **Keyboard shortcuts** for the explorer, listed in Settings and shown next to menu actions
   (⌘ on macOS, Ctrl on Windows).
 
