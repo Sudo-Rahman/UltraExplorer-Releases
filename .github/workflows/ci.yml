@@ -13,6 +13,10 @@ on:
         description: Packaging and per-architecture image tests are owned by the release jobs
         type: boolean
         default: false
+      skip_tests:
+        description: Build and publish without lint, type check or tests
+        type: boolean
+        default: false
       source_sha:
         description: Full 40-character commit SHA from Sudo-Rahman/UltraExplorer
         required: true
@@ -92,11 +96,16 @@ jobs:
       - run: pnpm check:branding
       - run: pnpm i18n:check
       - run: pnpm --filter @ultra/ui exec playwright install --with-deps chromium
+        if: ${{ !inputs.skip_tests }}
       - run: pnpm --filter @ultra/ui lint
+        if: ${{ !inputs.skip_tests }}
       - run: pnpm --filter @ultra/ui check
+        if: ${{ !inputs.skip_tests }}
       - run: pnpm test
+        if: ${{ !inputs.skip_tests }}
       - run: pnpm --filter @ultra/ui build
       - run: node --test apps/ui/scripts/pwa-production.test.mjs
+        if: ${{ !inputs.skip_tests }}
       - name: Encrypt the validated web build
         env:
           PRIVATE_BUILD_CACHE_KEY: ${{ secrets.PRIVATE_BUILD_CACHE_KEY }}
@@ -122,6 +131,7 @@ jobs:
           encryption-key: ${{ secrets.PRIVATE_BUILD_CACHE_KEY }}
 
   end-to-end:
+    if: ${{ !inputs.skip_tests }}
     name: Browser end-to-end
     needs: validate-source
     runs-on: ubuntu-latest
@@ -179,6 +189,7 @@ jobs:
           encryption-key: ${{ secrets.PRIVATE_BUILD_CACHE_KEY }}
 
   rust:
+    if: ${{ !inputs.skip_tests }}
     name: Rust workspace
     needs: validate-source
     runs-on: ubuntu-latest
@@ -232,6 +243,7 @@ jobs:
           encryption-key: ${{ secrets.PRIVATE_BUILD_CACHE_KEY }}
 
   desktop-platforms:
+    if: ${{ !inputs.skip_tests }}
     name: Desktop tests (${{ matrix.os }})
     needs: validate-source
     strategy:
