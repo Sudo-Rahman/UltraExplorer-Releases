@@ -17,6 +17,11 @@ on:
         required: true
         default: true
         type: boolean
+      skip_tests:
+        description: Emergency only - publish without lint, type check or tests
+        required: true
+        default: false
+        type: boolean
 
 env:
   CARGO_INCREMENTAL: "0"
@@ -37,6 +42,7 @@ jobs:
     with:
       source_sha: ${{ needs.validate-release.outputs.source_sha }}
       release_build: true
+      skip_tests: ${{ inputs.skip_tests }}
     secrets: inherit
 
   validate-release:
