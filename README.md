@@ -93,7 +93,8 @@ you type, open the context menu for copy, move, rename or delete, and drag files
 transfer them, from local to cloud or between two remote storages.
 
 - **Drag and drop transfers** between any two storages
-- **No silent overwrites:** every conflict asks you to overwrite, skip or keep both
+- **No silent overwrites:** when a name is already taken, a dialog shows both items with their size
+  and date and starts on **Keep both**. Replacing a folder is called **Merge**
 - **Tabs** with saved paths and filters
 - **Folder sizes in one click:** click the dash in the Size column to total a folder, subfolders
   included, then click the size to see how many objects it holds
@@ -103,7 +104,9 @@ transfer them, from local to cloud or between two remote storages.
 - **Compare two files or two folders**, even from different storages, tabs or panes: choose
   Compare with… under More tools in the context menu, then press the two icons on the other item.
   The comparison runs in the background, uses the hashes the storages already keep first, and shows
-  what matches and what differs, file by file for folders
+  what matches and what differs, file by file for folders. You can also compare folders by names
+  alone or by modification dates, without reading any file, and select the listed files in the
+  Explorer
 - **Batch rename (Pro):** select two or more items and press F2 to rename up to 10,000 files and
   folders with rules, templates and presets (including Plex and Jellyfin series and movies), preview
   every new name, and undo a batch afterwards. Nothing is ever overwritten
@@ -167,6 +170,10 @@ Link desktop computers and other Docker servers to one primary Docker server in
 Devices are linked with an 8-digit code and a coloured fingerprint. Each device chooses what it
 uses: leave out a storage it can't reach, or keep one on this device only. Conflicts appear as
 cards to decide, and nothing is lost offline. Linked devices are free on every plan.
+
+A desktop app linked to a server can also open that server's own interface in a tab or a window of
+its own. What you start there runs on the server, so copies and synchronizations go on when the
+computer is off.
 
 ### File details and media info
 
@@ -298,6 +305,11 @@ browse, download (resumable) or copy a stream link for a media player, and with 
 they also get thumbnails and read-only previews. Editing or deleting a storage revokes its links.
 Share links are free and are not part of the desktop app.
 
+With Pro, a folder link can also take files: **Read + drop** lets visitors add to the folder they
+browse, and **Drop only** makes a drop box where nobody sees what others sent. You choose the file
+types, the size limits and whether visitors give their name. Such a link always has a password,
+expires within 90 days, and nothing a visitor sends replaces or deletes anything.
+
 <table>
   <tr>
     <td width="50%">
@@ -318,6 +330,11 @@ Share links are free and are not part of the desktop app.
     <td align="center">What the recipient sees</td>
   </tr>
 </table>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/share-drop-box-dark.webp" />
+  <img src="assets/readme/share-drop-box-light.webp" alt="A drop box link ready to send, with its password, accepted file types and size limits" />
+</picture>
 
 
 ### Storage capacity and forecasts
@@ -404,6 +421,21 @@ Scan any folder, on any storage, and explore it as a **sunburst**, **treemap**, 
 To free space, drag a folder from the map to the bin, or right-click it and choose **Set aside**. The
 map shows at once the space you would free, one click puts a folder back, and the folders set aside
 are deleted only after you confirm.
+
+Separate tabs list the temporary folders your tools can make again (`node_modules`, build folders,
+caches), the files kept twice and the largest files, ready to set aside. One copy of a duplicate
+always stays.
+
+**Follow a folder** to see what changes in it: once a day, Ultra Explorer notes the name, size and
+date of each file, never its contents. The **Changes** tab shows what was added, modified, deleted
+or moved, and **Where did it go?** finds a file, even a deleted one. When many files are deleted or
+rewritten at once, an alert pauses the automatic synchronizations that start from that folder. It is
+not a backup: no file is copied.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/space-analysis-changes-dark.webp" />
+  <img src="assets/readme/space-analysis-changes-light.webp" alt="Changes tab of Space analysis: what was added, moved and deleted over 7 days" />
+</picture>
 
 <table>
   <tr>
