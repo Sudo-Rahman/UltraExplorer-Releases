@@ -238,6 +238,13 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Run desktop tests
         run: cargo test --locked -p ultra-desktop
+      # The bundler moves only the files the Finder shows out of the DMG window.
+      - name: Show hidden files in the Finder
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          defaults write com.apple.finder AppleShowAllFiles -bool true
+          killall Finder || true
       - name: Build signed and notarized macOS bundles
         if: runner.os == 'macOS'
         env:
