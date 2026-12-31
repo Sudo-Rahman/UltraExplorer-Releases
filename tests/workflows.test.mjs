@@ -229,6 +229,15 @@ test('macOS snapshot and release builds sign, notarize app and DMG, verify, and 
 	}
 });
 
+test('macOS builds show hidden files in the Finder before the DMG window is laid out', async () => {
+	for (const path of [SNAPSHOT_PATH, RELEASE_PATH]) {
+		const contents = await workflow(path);
+		const setting = contents.indexOf('defaults write com.apple.finder AppleShowAllFiles -bool true');
+		assert.ok(setting >= 0);
+		assert.ok(setting < contents.indexOf('pnpm desktop:build --ci'));
+	}
+});
+
 test('selected desktop CI executes optional updater verification tests without enabling development updates', async () => {
 	const contents = await workflow(CI_PATH);
 	const desktop = contents.slice(
