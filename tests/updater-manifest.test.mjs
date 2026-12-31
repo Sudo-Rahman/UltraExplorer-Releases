@@ -18,23 +18,21 @@ import {
   validateVersion,
   expectedPlatforms,
   selectedPlatforms,
+  updaterEntries,
   verifyUploadedNames,
 } from "../scripts/updater-manifest.mjs";
 function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), "ultra-manifest-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const version = "1.0.0";
-  const entries = expectedPlatforms.map((platform) => {
-    const suffix = platform.startsWith("darwin")
-      ? ".app.tar.gz"
-      : platform.startsWith("linux")
-        ? ".AppImage"
-        : ".exe";
-    const filename = assetName(platform, version, suffix);
-    writeFileSync(join(directory, filename), "test payload");
-    writeFileSync(join(directory, `${filename}.sig`), "test-signature\n");
-    return { platform, filename };
-  });
+  const entries = expectedPlatforms.flatMap((platform) =>
+    updaterEntries(platform).map(({ key, extension }) => {
+      const filename = assetName(platform, version, extension);
+      writeFileSync(join(directory, filename), "test payload");
+      writeFileSync(join(directory, `${filename}.sig`), "test-signature\n");
+      return { platform: key, filename };
+    }),
+  );
   return { directory, version, entries };
 }
 test("complete matrix is deterministic and encodes asset names against public versioned releases", (t) => {
@@ -44,7 +42,13 @@ test("complete matrix is deterministic and encodes asset names against public ve
     result,
     manifest([...f.entries].reverse(), f.version, f.directory),
   );
-  assert.equal(Object.keys(result.platforms).length, 3);
+  assert.deepEqual(Object.keys(result.platforms), [
+    "darwin-aarch64",
+    "linux-x86_64",
+    "linux-x86_64-deb",
+    "linux-x86_64-rpm",
+    "windows-x86_64",
+  ]);
   for (const entry of f.entries) {
     const p = result.platforms[entry.platform];
     assert.equal(p.signature, "test-signature");
@@ -153,9 +157,23 @@ test("collector ignores real Tauri staging symlinks and uploads only final platf
       mkdirSync(join(input, "dmg"));
       writeFileSync(join(input, "dmg", "Ultra.dmg"), "installer");
     }
+    const formats = platform.startsWith("linux") ? ["deb", "rpm"] : [];
+    for (const format of formats) {
+      mkdirSync(join(input, format));
+      writeFileSync(join(input, format, `Ultra.${format}`), format);
+      writeFileSync(join(input, format, `Ultra.${format}.sig`), "signature");
+    }
     collect(input, output, platform, f.version);
     const filename = assetName(platform, f.version, name);
     const expected = [filename, `${filename}.sig`, `${platform}.json`];
+    for (const format of formats) {
+      const packaged = assetName(platform, f.version, `Ultra.${format}`);
+      expected.push(packaged, `${packaged}.sig`, `${platform}-${format}.json`);
+      assert.deepEqual(
+        JSON.parse(readFileSync(join(output, `${platform}-${format}.json`))),
+        { platform: `${platform}-${format}`, filename: packaged },
+      );
+    }
     if (platform.startsWith("darwin"))
       expected.push(assetName(platform, f.version, "Ultra.dmg"));
     assert.deepEqual(readdirSync(output).sort(), expected.sort());
@@ -283,6 +301,28 @@ test("macOS collection requires exactly one installation DMG", (t) => {
   writeFileSync(join(input, "dmg", "First.dmg"), "installer");
   writeFileSync(join(input, "dmg", "Second.dmg"), "installer");
   assert.throws(run, /exactly one macOS DMG/);
+});
+test("an installed Linux package is offered its own format, never the AppImage", (t) => {
+  const f = fixture(t);
+  const { platforms } = manifest(f.entries, f.version, f.directory);
+  assert.match(platforms["linux-x86_64"].url, /_Linux_x64\.AppImage$/);
+  assert.match(platforms["linux-x86_64-deb"].url, /_Linux_x64\.deb$/);
+  assert.match(platforms["linux-x86_64-rpm"].url, /_Linux_x64\.rpm$/);
+  const swapped = f.entries.map((entry) =>
+    entry.platform === "linux-x86_64-deb"
+      ? { ...entry, filename: assetName("linux-x86_64", f.version, ".AppImage") }
+      : entry,
+  );
+  assert.throws(() => manifest(swapped, f.version, f.directory), /filename/);
+  assert.throws(
+    () =>
+      manifest(
+        f.entries.filter((entry) => entry.platform !== "linux-x86_64-rpm"),
+        f.version,
+        f.directory,
+      ),
+    /Incomplete/,
+  );
 });
 test("a release manifest contains exactly the selected platforms", (t) => {
   const f = fixture(t);

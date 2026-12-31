@@ -43,6 +43,7 @@ test("CI cache lifecycle restores Cargo and pnpm while excluding only redundant 
     GITHUB_OUTPUT: output,
     RUNNER_OS: "Linux",
     RUNNER_ARCH: "X64",
+    ImageOS: "ubuntu22",
     GITHUB_RUN_ID: "123",
     GITHUB_RUN_ATTEMPT: "1",
     GITHUB_JOB: "desktop",
@@ -63,7 +64,7 @@ test("CI cache lifecycle restores Cargo and pnpm while excluding only redundant 
   run("init");
   assert.match(
     readFileSync(output, "utf8"),
-    /prefix=v1-desktop-Linux-X64-rust190-/,
+    /prefix=v1-desktop-Linux_ubuntu22-X64-rust190-/,
   );
   run("save");
   for (const [path] of files) rmSync(path);

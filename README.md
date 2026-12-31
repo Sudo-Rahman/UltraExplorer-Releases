@@ -237,7 +237,7 @@ On a phone, install it from the browser like an app. The interface is made for t
 | --- | --- | --- |
 | **macOS** | [`.dmg` from the latest release](https://github.com/Sudo-Rahman/UltraExplorer-Releases/releases/latest), or Homebrew | Apple Silicon |
 | **Windows** | [`.exe` installer from the latest release](https://github.com/Sudo-Rahman/UltraExplorer-Releases/releases/latest), or WinGet | Windows 10 or 11, x64 |
-| **Linux** | [AppImage from the latest release](https://github.com/Sudo-Rahman/UltraExplorer-Releases/releases/latest), or [Snap Store](https://snapcraft.io/ultra-explorer) | AppImage: x64. Snap: x64 or ARM64 |
+| **Linux** | [`.deb`, `.rpm` or AppImage from the latest release](https://github.com/Sudo-Rahman/UltraExplorer-Releases/releases/latest), or [Snap Store](https://snapcraft.io/ultra-explorer) | `.deb`: Debian 12, Ubuntu 22.04 or newer. `.rpm`: a current Fedora. x64, and ARM64 for the Snap |
 | **Docker** | `ghcr.io/sudo-rahman/ultra-explorer` | Any Docker host or NAS |
 
 ### macOS with Homebrew

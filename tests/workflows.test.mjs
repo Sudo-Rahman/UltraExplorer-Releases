@@ -90,7 +90,7 @@ test('a manually selected private main tag runs the complete release CI', async 
 	assert.match(contents, /persist-credentials:\s+false/);
 	assertActionsArePinned(contents);
 
-	for (const runner of ['ubuntu-latest', 'windows-latest', 'macos-latest']) {
+	for (const runner of ['ubuntu-22.04', 'windows-latest', 'macos-latest']) {
 		assert.ok(
 			(await workflow(new URL('../scripts/release-inputs.mjs', import.meta.url))).includes(runner),
 			`missing release runner: ${runner}`
@@ -101,7 +101,7 @@ test('a manually selected private main tag runs the complete release CI', async 
 	assert.match(contents, /pnpm desktop:build/);
 	assert.match(
 		contents,
-		/publish-docker:[\s\S]*?needs:\s+\[quality, validate-release, build-desktop, build-docker\]/
+		/publish-docker:[\s\S]*?needs:\s+\[quality, validate-release, build-desktop, test-linux-packages, build-docker\]/
 	);
 	assert.match(contents, /gh release create/);
 	assert.match(contents, /ghcr\.io\/sudo-rahman\/ultra-explorer/);
@@ -141,14 +141,36 @@ test('release and snapshot use explicit distribution profiles and signature coll
 	const release = await workflow(RELEASE_PATH);
 	const snapshot = await workflow(SNAPSHOT_PATH);
 	const inputs = await workflow(new URL('../scripts/release-inputs.mjs', import.meta.url));
-	assert.match(inputs, /distribution:\s*[\'"]linux-appimage[\'"]/);
+	assert.match(inputs, /distribution:\s*[\'"]linux-direct[\'"]/);
 	assert.match(inputs, /distribution:\s*[\'"]windows-direct[\'"]/);
 	assert.match(inputs, /distribution:\s*[\'"]macos-direct[\'"]/);
 	assert.match(release, /updater-manifest.mjs collect/);
 	assert.match(release, /updater-manifest.mjs assemble/);
-	assert.match(snapshot, /--distribution linux-appimage/);
+	assert.match(snapshot, /--distribution linux-direct/);
 	assert.match(snapshot, /-name '\*\.sig'/);
 	assert.doesNotMatch(release + snapshot, /--bundles (?:deb|rpm)/);
+});
+
+test('nothing is published before the Linux packages start on several distributions', async () => {
+	const release = await workflow(RELEASE_PATH);
+	const snapshot = await workflow(SNAPSHOT_PATH);
+	const job = release.slice(
+		release.indexOf('\n  test-linux-packages:'),
+		release.indexOf('\n  build-docker:')
+	);
+	assert.match(job, /linux-package-smoke\.sh packages "\$IMAGE"/);
+	for (const image of ['debian:12', 'ubuntu:22.04', 'ubuntu:24.04', 'fedora:45'])
+		assert.ok(job.includes(`- ${image}\n`), `missing distribution: ${image}`);
+	// A skipped job would skip the publication behind it: its steps are conditional instead.
+	assert.doesNotMatch(job, /^    if:/m);
+	assert.match(
+		release,
+		/publish-release:[\s\S]*?needs:\s+\[validate-release, build-desktop, test-linux-packages, publish-docker\]/
+	);
+	assert.match(snapshot, /linux-package-smoke\.sh release-files/);
+	// The packages need at least the glibc of the machine that builds them.
+	assert.match(snapshot, /"runner":"ubuntu-22\.04","artifact":"linux-x64"/);
+	assert.doesNotMatch(snapshot, /"runner":"ubuntu-latest"/);
 });
 
 test('public releases require main, Cargo version parity and the full quality matrix', async () => {
@@ -176,7 +198,7 @@ test('public releases require main, Cargo version parity and the full quality ma
 	assert.ok(
 		release.indexOf('updater-manifest.mjs verify') < release.indexOf('gh release edit "$TAG"')
 	);
-	assert.match(ci, /os: \[ubuntu-latest, macos-latest, windows-latest\]/);
+	assert.match(ci, /os: \[ubuntu-22\.04, macos-latest, windows-latest\]/);
 	assert.match(ci, /ULTRA_DISTRIBUTION: development/);
 });
 
@@ -268,7 +290,7 @@ test('desktop compilation exercises the direct updater configuration outside tes
 		contents.indexOf('  docker:')
 	);
 	assert.match(step, /ULTRA_DISTRIBUTION:/);
-	for (const distribution of ['macos-direct', 'windows-direct', 'linux-appimage'])
+	for (const distribution of ['macos-direct', 'windows-direct', 'linux-direct'])
 		assert.ok(step.includes(distribution));
 	assert.match(step, /pnpm desktop:build --no-bundle --ci/);
 });
@@ -285,7 +307,7 @@ test('release reuses frontend and desktop compilation while preserving runtime i
 	assert.match(ci, /cargo test --locked -p ultra-desktop --all-features/);
 	assert.match(ci, /name: web-ui-encrypted/);
 	assert.match(ci, /UI_STAGE=ui-prebuilt/);
-	assert.match(release, /needs: \[validate-release, build-desktop, publish-docker\]/);
+	assert.match(release, /needs: \[validate-release, build-desktop, test-linux-packages, publish-docker\]/);
 });
 
 test('native container builds test the same image that is pushed and use separate native hosts', async () => {

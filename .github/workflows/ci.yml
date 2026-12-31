@@ -213,7 +213,7 @@ jobs:
           fetch-depth: 1
           path: source
       - name: Install Tauri system dependencies
-        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev
+        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libasound2-dev
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: 1.100.0
@@ -249,7 +249,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-22.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     defaults:
@@ -272,7 +272,7 @@ jobs:
           path: source
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev
+        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libasound2-dev
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: 1.100.0
@@ -302,7 +302,7 @@ jobs:
       - name: Build the complete Tauri application
         if: ${{ !inputs.release_build }}
         env:
-          ULTRA_DISTRIBUTION: ${{ runner.os == 'macOS' && 'macos-direct' || runner.os == 'Windows' && 'windows-direct' || 'linux-appimage' }}
+          ULTRA_DISTRIBUTION: ${{ runner.os == 'macOS' && 'macos-direct' || runner.os == 'Windows' && 'windows-direct' || 'linux-direct' }}
         run: pnpm desktop:build --no-bundle --ci
       - name: Save encrypted desktop cache
         if: ${{ !cancelled() }}
