@@ -19,7 +19,12 @@ const workspace = process.env.GITHUB_WORKSPACE;
 const directory = join(process.env.RUNNER_TEMP, "ultra-encrypted-cache", group);
 const key = archiveKey();
 const keyId = createHash("sha256").update(key).digest("hex").slice(0, 12);
-const scope = `v1-${group}-${process.env.RUNNER_OS}-${process.env.RUNNER_ARCH}-rust190-${keyId}`;
+// Compiled files are tied to the glibc of the Ubuntu release that built them (`ubuntu22`).
+const system =
+  process.env.RUNNER_OS === "Linux" && process.env.ImageOS
+    ? `Linux_${process.env.ImageOS}`
+    : process.env.RUNNER_OS;
+const scope = `v1-${group}-${system}-${process.env.RUNNER_ARCH}-rust190-${keyId}`;
 const paths =
   kind === "docker"
     ? { buildkit: join(workspace, "buildkit-cache") }

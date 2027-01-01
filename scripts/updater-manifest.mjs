@@ -29,16 +29,38 @@ const artifactDirectories = {
   "linux-x86_64": "appimage",
   "windows-x86_64": "nsis",
 };
+// Package formats published beside a platform's own payload. An installed package first reads
+// `{platform}-{format}` in the manifest and only then `{platform}`, whose payload it cannot install.
+const packageFormats = { "linux-x86_64": ["deb", "rpm"] };
+// Every manifest entry of a platform, its own payload first.
+export function updaterEntries(platform) {
+  return [
+    {
+      key: platform,
+      extension: extensions[platform],
+      directory: artifactDirectories[platform],
+    },
+    ...(packageFormats[platform] ?? []).map((format) => ({
+      key: `${platform}-${format}`,
+      extension: `.${format}`,
+      directory: format,
+    })),
+  ];
+}
 export function assetName(platform, version, path) {
   // Use a stable ASCII name: GitHub rewrites spaces in uploaded asset names.
   const suffix = [
     ".app.tar.gz.sig",
     ".AppImage.sig",
     ".exe.sig",
+    ".deb.sig",
+    ".rpm.sig",
     ".app.tar.gz",
     ".AppImage",
     ".exe",
     ".dmg",
+    ".deb",
+    ".rpm",
   ].find((suffix) => path.endsWith(suffix));
   if (!platformNames[platform] || !suffix)
     throw new Error("Unsupported asset type");
@@ -88,35 +110,43 @@ export function collect(directory, destination, platform, version) {
   if (!expectedPlatforms.includes(platform))
     throw new Error("Unexpected platform");
   requireDirectory(directory);
-  const updater = finalArtifacts(
-    join(directory, artifactDirectories[platform]),
-    extensions[platform],
-  );
-  if (updater.length !== 1)
-    throw new Error("Expected exactly one updater artifact");
-  requireRegularFile(`${updater[0]}.sig`);
-  const signature = readFileSync(`${updater[0]}.sig`, "utf8").trim();
-  if (!signature) throw new Error("Empty signature");
+  const payloads = updaterEntries(platform).map((entry) => {
+    const found = finalArtifacts(
+      join(directory, entry.directory),
+      entry.extension,
+    );
+    if (found.length !== 1)
+      throw new Error(`Expected exactly one updater artifact for ${entry.key}`);
+    requireRegularFile(`${found[0]}.sig`);
+    if (!readFileSync(`${found[0]}.sig`, "utf8").trim())
+      throw new Error("Empty signature");
+    return { key: entry.key, path: found[0] };
+  });
   const installers = platform.startsWith("darwin")
     ? finalArtifacts(join(directory, "dmg"), ".dmg")
     : [];
   if (platform.startsWith("darwin") && installers.length !== 1)
     throw new Error("Expected exactly one macOS DMG installer");
-  const installables = [updater[0], ...installers];
   mkdirSync(destination, { recursive: true });
-  const filename = assetName(platform, version, updater[0]);
   const names = new Set();
-  for (const file of [...installables, `${updater[0]}.sig`]) {
+  for (const file of [
+    ...payloads.flatMap(({ path }) => [path, `${path}.sig`]),
+    ...installers,
+  ]) {
     if (!requireRegularFile(file).size) throw new Error("Empty artifact");
     const name = assetName(platform, version, file);
     if (names.has(name)) throw new Error("Duplicate normalized asset filename");
     names.add(name);
     copyFileSync(file, join(destination, name));
   }
-  writeFileSync(
-    join(destination, `${platform}.json`),
-    JSON.stringify({ platform, filename }),
-  );
+  for (const { key, path } of payloads)
+    writeFileSync(
+      join(destination, `${key}.json`),
+      JSON.stringify({
+        platform: key,
+        filename: assetName(platform, version, path),
+      }),
+    );
 }
 export function selectedPlatforms(list) {
   const platforms = list === undefined ? [...expectedPlatforms] : list.split(",");
@@ -132,16 +162,24 @@ export function manifest(entries, version, directory, selected = expectedPlatfor
   validateVersion(version);
   const platforms = {};
   const filenames = new Set();
+  const expected = new Map(
+    selected.flatMap((platform) =>
+      updaterEntries(platform).map(({ key, extension }) => [
+        key,
+        assetName(platform, version, extension),
+      ]),
+    ),
+  );
   for (const { platform, filename } of [...entries].sort((a, b) =>
     a.platform.localeCompare(b.platform),
   )) {
-    if (!selected.includes(platform) || platforms[platform])
+    if (!expected.has(platform) || platforms[platform])
       throw new Error("Unexpected or duplicate platform");
     if (
       typeof filename !== "string" ||
       basename(filename) !== filename ||
       !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(filename) ||
-      filename !== assetName(platform, version, extensions[platform]) ||
+      filename !== expected.get(platform) ||
       filenames.has(filename)
     )
       throw new Error("Invalid or duplicate filename");
@@ -159,7 +197,7 @@ export function manifest(entries, version, directory, selected = expectedPlatfor
       url: `https://github.com/Sudo-Rahman/UltraExplorer-Releases/releases/download/v${version}/${encodeURIComponent(filename)}`,
     };
   }
-  if (Object.keys(platforms).length !== selected.length)
+  if (Object.keys(platforms).length !== expected.size)
     throw new Error("Incomplete platform matrix");
   return { version, platforms };
 }

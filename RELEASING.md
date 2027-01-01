@@ -32,9 +32,29 @@ The workflow rejects prereleases, a tag outside private main, a version that dif
 from Cargo, and existing public releases. It resolves the tag once to an immutable
 source SHA used by all quality checks and builds. Every run includes the full
 frontend/PWA/E2E/Rust quality gate, the selected desktop platforms (macOS ARM64, Windows x64,
-Linux x64 AppImage), Docker for amd64/arm64 and, unless `snap=false`, the Snap Store
-packages. Microsoft Store, Mac App Store and Flatpak packaging are separate; no DEB/RPM
-bundles are produced. There are no test-channel inputs.
+Linux x64 DEB, RPM and AppImage), Docker for amd64/arm64 and, unless `snap=false`, the Snap Store
+packages. Microsoft Store, Mac App Store and Flatpak packaging are separate. There are no
+test-channel inputs.
+
+## Linux packages
+
+One build produces the DEB, the RPM and the AppImage, on `ubuntu-22.04`: a Linux program needs at
+least the glibc it is built on, so `ubuntu-latest` would shut out every older distribution. The
+desktop tests run on the same system, and the encrypted cache is kept apart per Ubuntu release.
+When GitHub retires that runner, build in an `ubuntu:22.04` container rather than on a newer one.
+The AppImage carries the build machine's `libayatana-appindicator3`: the build stops without it.
+
+`test-linux-packages` then installs them on clean Debian, Ubuntu and Fedora containers, one job
+each, and starts the application as an ordinary user: its web process and its own rclone must run,
+and the distribution's rclone must stay untouched. Docker, the GitHub release and the updater
+manifest wait for it. If it fails on a download, re-run only that job. A snapshot runs the same
+check on three of them. To run it by hand, with Docker, on a folder that holds the three packages:
+
+```bash
+bash scripts/linux-package-smoke.sh ./packages debian:13
+```
+
+Drop a distribution from the list when it is no longer supported, and add its new releases.
 
 ## Snap Store
 
@@ -75,9 +95,11 @@ Installers and updater payloads have deterministic ASCII names:
 - `UltraExplorer_1.0.0_macOS_arm64.dmg` for installation;
 - `UltraExplorer_1.0.0_macOS_arm64.app.tar.gz` and `.sig` for macOS updates;
 - `UltraExplorer_1.0.0_Windows_x64.exe` and `.sig` for Windows;
-- `UltraExplorer_1.0.0_Linux_x64.AppImage` and `.sig` for Linux.
+- `UltraExplorer_1.0.0_Linux_x64.deb`, `.rpm` and `.AppImage`, each with its `.sig`, for Linux.
 
-The collector requires one signed updater payload per platform. Manifest assembly
+The collector requires one signed updater payload per platform, and one per Linux package format:
+an installed DEB reads `linux-x86_64-deb` in `latest.json`, an RPM `linux-x86_64-rpm`, and an
+AppImage `linux-x86_64`. Manifest assembly
 requires exactly the selected platforms and generates `latest.json` with versioned URLs and
 signature contents. Checksums and provenance accompany the assets. All files are
 uploaded to a draft and their GitHub names verified before publication as latest

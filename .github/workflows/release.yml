@@ -164,7 +164,7 @@ jobs:
           path: source
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev
+        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libasound2-dev
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: 1.100.0
@@ -373,6 +373,44 @@ jobs:
           # Long enough to re-run a failed store upload later without rebuilding.
           retention-days: 7
 
+  test-linux-packages:
+    name: Start the Linux packages on ${{ matrix.image }}
+    # Nothing is published until the application starts on each of these systems.
+    needs: [validate-release, build-desktop]
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - debian:12
+          - debian:13
+          - ubuntu:22.04
+          - ubuntu:24.04
+          - ubuntu:26.04
+          - fedora:44
+          - fedora:45
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Checked by each step: a skipped job would skip the publication that waits for it.
+      LINUX: ${{ contains(needs.validate-release.outputs.platforms, 'linux-x86_64') }}
+    steps:
+      - name: Check out public release tooling
+        if: env.LINUX == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Download the built Linux packages
+        if: env.LINUX == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: desktop-linux-x64
+          path: packages
+      - name: Install the packages and start the application
+        if: env.LINUX == 'true'
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: bash ./scripts/linux-package-smoke.sh packages "$IMAGE"
+
   build-docker:
     name: Build and test native containers
     needs: [quality, validate-release]
@@ -389,7 +427,7 @@ jobs:
 
   publish-docker:
     name: Publish the tested multi-architecture image
-    needs: [quality, validate-release, build-desktop, build-docker]
+    needs: [quality, validate-release, build-desktop, test-linux-packages, build-docker]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -435,7 +473,7 @@ jobs:
 
   publish-release:
     name: Create the public GitHub Release
-    needs: [validate-release, build-desktop, publish-docker]
+    needs: [validate-release, build-desktop, test-linux-packages, publish-docker]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release

@@ -110,3 +110,14 @@ test("a platform whose payload was withdrawn from the previous release does not 
   ] }));
   assert.notEqual(request(t, { ...env, PLATFORMS: "macos,windows" }).status, 0);
 });
+test("the packages of a selected platform are not taken for dropped platforms", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "ultra-previous-packages-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const previous = join(directory, "latest.json");
+  writeFileSync(previous, JSON.stringify({ version: "1.0.0", platforms: {
+    "linux-x86_64": {}, "linux-x86_64-deb": {}, "linux-x86_64-rpm": {},
+  } }));
+  const env = { SOURCE_TAG: "v1.0.1", PREVIOUS_MANIFEST: previous };
+  assert.equal(request(t, { ...env, PLATFORMS: "linux" }).status, 0);
+  assert.notEqual(request(t, { ...env, PLATFORMS: "macos" }).status, 0);
+});

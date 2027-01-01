@@ -79,10 +79,10 @@ jobs:
           VERSION="$(node -p "require('./package.json').version")"
           case "$PLATFORM" in
             all)
-              MATRIX='{"include":[{"runner":"ubuntu-latest","artifact":"linux-x64"},{"runner":"windows-latest","artifact":"windows-x64"},{"runner":"macos-latest","artifact":"macos-arm64"}]}'
+              MATRIX='{"include":[{"runner":"ubuntu-22.04","artifact":"linux-x64"},{"runner":"windows-latest","artifact":"windows-x64"},{"runner":"macos-latest","artifact":"macos-arm64"}]}'
               ;;
             linux)
-              MATRIX='{"include":[{"runner":"ubuntu-latest","artifact":"linux-x64"}]}'
+              MATRIX='{"include":[{"runner":"ubuntu-22.04","artifact":"linux-x64"}]}'
               ;;
             windows)
               MATRIX='{"include":[{"runner":"windows-latest","artifact":"windows-x64"}]}'
@@ -157,7 +157,7 @@ jobs:
           path: source
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev
+        run: sudo apt-get update && sudo apt-get install --yes libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libasound2-dev
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: 1.100.0
@@ -254,12 +254,12 @@ jobs:
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         run: pnpm desktop:build --ci --distribution macos-direct
-      - name: Build the Linux AppImage
+      - name: Build the Linux packages
         if: runner.os == 'Linux'
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: pnpm desktop:build --ci --distribution linux-appimage
+        run: pnpm desktop:build --ci --distribution linux-direct
       - name: Build Windows installers
         if: runner.os == 'Windows'
         env:
@@ -309,10 +309,18 @@ jobs:
                 -name '*.tar.gz' -o -name '*.sig' \
               \) -print0
             else
-              find target/release/bundle -type f \( -name '*.AppImage' -o -name '*.sig' \) -print0
+              find target/release/bundle -type f \( \
+                -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' -o -name '*.sig' \
+              \) -print0
             fi
           )
           test -n "$(find release-files -type f -print -quit)"
+      - name: Install the Linux packages and start the application
+        if: runner.os == 'Linux'
+        run: |
+          for image in debian:12 ubuntu:24.04 fedora:45; do
+            bash ../release-tools/scripts/linux-package-smoke.sh release-files "$image"
+          done
       - name: Collect Windows snapshot bundles
         if: runner.os == 'Windows'
         shell: pwsh

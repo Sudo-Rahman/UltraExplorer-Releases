@@ -1,5 +1,9 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
-import { expectedPlatforms, validateVersion } from "./updater-manifest.mjs";
+import {
+  expectedPlatforms,
+  updaterEntries,
+  validateVersion,
+} from "./updater-manifest.mjs";
 const tag = process.env.SOURCE_TAG;
 const version = tag?.replace(/^v/, "");
 validateVersion(version ?? "");
@@ -7,10 +11,12 @@ if (tag !== `v${version}`) throw new Error("A source tag vX.Y.Z is required");
 // Every supported desktop platform. A release publishes the selected ones.
 const supported = {
   linux: {
-    runner: "ubuntu-latest",
+    // The oldest system the packages support: they need at least the glibc they are built on, so
+    // `ubuntu-latest` would shut out every distribution older than it.
+    runner: "ubuntu-22.04",
     artifact: "linux-x64",
     platform: "linux-x86_64",
-    distribution: "linux-appimage",
+    distribution: "linux-direct",
   },
   windows: {
     runner: "windows-latest",
@@ -55,7 +61,8 @@ if (previous && existsSync(previous)) {
   const published = Object.entries(JSON.parse(readFileSync(previous, "utf8")).platforms ?? {})
     .filter(([, entry]) => !assets || assets.has(decodeURIComponent(String(entry.url ?? "").split("/").pop())))
     .map(([platform]) => platform);
-  const dropped = published.filter((platform) => !platforms.includes(platform));
+  const kept = platforms.flatMap((platform) => updaterEntries(platform).map(({ key }) => key));
+  const dropped = published.filter((platform) => !kept.includes(platform));
   if (dropped.length)
     throw new Error(`The previous release published ${dropped.join(", ")}; keep it selected`);
 }
