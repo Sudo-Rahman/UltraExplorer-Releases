@@ -85,8 +85,11 @@ starts lib/ultra-explorer/rclone ultra-desktop
 
 # Containers have no FUSE, so the AppImage unpacks itself. The libraries every desktop has are here
 # thanks to the package above: this checks that it runs with this distribution's glibc.
+# An AppImage opened from outside its installed place offers to install itself and starts neither
+# rclone nor the services: --without-installing opens the application directly. Older versions
+# ignore it.
 appimage="$(mktemp -d)/UltraExplorer.AppImage"
 install -m 755 "$(one .AppImage)" "$appimage"
 chmod 755 "$(dirname "$appimage")"
-starts lib/ultra-explorer/rclone env APPIMAGE_EXTRACT_AND_RUN=1 "$appimage"
+starts lib/ultra-explorer/rclone env APPIMAGE_EXTRACT_AND_RUN=1 "$appimage" --without-installing
 kill "$display"
